@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喵汪星球 · 宠物动态</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #fff7ed 0%, #fef9f3 200px, #f7f7f7 200px);
+    min-height: 100vh; padding-bottom: 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+  header { padding: 26px 0 14px; text-align: center; }
+  header h1 { font-size: 24px; color: #7c2d12; letter-spacing: 1px; }
+  header p { font-size: 12px; color: #b45309; margin-top: 6px; }
+  .card {
+    background: #fff; border-radius: 16px; padding: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 12px;
+  }
+  .card h3 { font-size: 14px; color: #9a3412; margin-bottom: 10px; }
+  input, textarea, select {
+    width: 100%; padding: 11px; border: 1px solid #e5e7eb; border-radius: 10px;
+    font-size: 15px; font-family: inherit; background: #fafafa; margin-bottom: 8px;
+    color: #111;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #fb923c; background: #fff; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; margin-bottom: 8px; }
+  button {
+    border: none; border-radius: 10px; padding: 11px 16px; font-size: 15px;
+    font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-main { width: 100%; background: #f97316; color: #fff; }
+  .btn-main:active { background: #ea580c; }
+  .btn-mini { background: #ffedd5; color: #c2410c; padding: 7px 12px; font-size: 13px; }
+  .tools { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tools button { flex: 1; background: #fff; color: #78716c; border: 1px solid #e7e5e4; font-size: 13px; padding: 8px; }
+  .post { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .post .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .who { font-size: 13px; font-weight: 600; color: #44403c; }
+  .when { font-size: 11px; color: #a8a29e; margin-top: 2px; }
+  .pet { font-size: 11px; background: #fef3c7; color: #b45309; padding: 2px 7px; border-radius: 6px; margin-left: auto; }
+  .txt { font-size: 15px; line-height: 1.6; color: #292524; white-space: pre-wrap; word-break: break-word; }
+  .img { width: 100%; border-radius: 10px; margin-top: 9px; display: block; }
+  .bar { display: flex; gap: 8px; margin-top: 10px; }
+  .comment { background: #fafaf9; border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: 13px; }
+  .comment b { color: #c2410c; }
+  .comment span { color: #57534e; }
+  .cform { display: none; margin-top: 9px; }
+  .cform input, .cform textarea { font-size: 14px; padding: 8px; }
+  .empty { text-align: center; color: #a8a29e; font-size: 14px; padding: 40px 0; }
+  .tip { font-size: 11px; color: #a8a29e; text-align: center; margin-top: 14px; line-height: 1.7; }
+  .loading { text-align: center; color: #f97316; padding: 30px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐾 喵汪星球</h1>
+    <p>毛孩子的广场 · 数据存在云端，换设备也在</p>
+  </header>
+
+  <div class="card">
+    <h3>✏️ 发条动态</h3>
+    <div class="row">
+      <input id="author" placeholder="你的昵称" maxlength="20">
+      <select id="petType">
+        <option value="猫">🐱 猫</option>
+        <option value="狗">🐶 狗</option>
+        <option value="其他">🐰 其他</option>
+      </select>
+    </div>
+    <input id="petName" placeholder="宠物名字（可不填）" maxlength="20">
+    <textarea id="content" placeholder="今天它干了什么好事（或坏事）？" maxlength="1000"></textarea>
+    <input id="imageUrl" placeholder="图片链接（可不填，https:// 开头）">
+    <button class="btn-main" onclick="publish()">发布动态</button>
+  </div>
+
+  <div class="tools">
+    <button onclick="loadPosts()">🔄 刷新</button>
+    <button onclick="backup()">💾 备份全部</button>
+  </div>
+
+  <div id="list"><div class="loading">加载中…</div></div>
+
+  <div class="tip">
+    谁都能看、谁都能发 · 不用注册<br>
+    记得常点「备份全部」存一份到 iPad 🐾
+  </div>
+</div>
+
+<script>
+const URL = 'https://dqkmethlzbdzwzjkjcxa.supabase.co';
+const KEY = 'sb_publishable_MW_0jwhcwwdBPY8nZa8Y9A_4fIZMIG0';
+const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+function timeAgo(t) {
+  const d = new Date(t), n = Date.now() - d.getTime();
+  if (n < 60000) return '刚刚';
+  if (n < 3600000) return Math.floor(n / 60000) + ' 分钟前';
+  if (n < 86400000) return Math.floor(n / 3600000) + ' 小时前';
+  if (n < 604800000) return Math.floor(n / 86400000) + ' 天前';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function icon(t) { return t === '狗' ? '🐶' : (t === '其他' ? '🐰' : '🐱'); }
+
+async function loadPosts() {
+  const list = document.getElementById('list');
+  list.innerHTML = '<div class="loading">加载中…</div>';
+  try {
+    const r = await fetch(URL + '/rest/v1/posts?select=*&order=created_at.desc&limit=100', { headers: H });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const posts = await r.json();
+    if (!posts.length) { list.innerHTML = '<div class="empty">还没有动态，来发第一条吧 🐾</div>'; return; }
+    list.innerHTML = posts.map(p => `
+      <div class="post">
+        <div class="head">
+          <div class="avatar">${icon(p.pet_type)}</div>
+          <div>
+            <div class="who">${esc(p.author_name)}</div>
+            <div class="when">${timeAgo(p.created_at)}</div>
+          </div>
+          ${p.pet_name ? '<span class="pet">' + esc(p.pet_name) + '</span>' : ''}
+        </div>
+        <div class="txt">${esc(p.content)}</div>
+        ${p.image_url ? '<img class="img" src="' + esc(p.image_url) + '" alt="" onerror="this.style.display=\'none\'">' : ''}
+        <div class="bar">
+          <button class="btn-mini" onclick="toggleC(${p.id})">💬 评论</button>
+        </div>
+        <div class="cform" id="c${p.id}">
+          <input id="cn${p.id}" placeholder="你的昵称" maxlength="20">
+          <textarea id="ct${p.id}" placeholder="说点什么…" maxlength="500"></textarea>
+          <button class="btn-mini" onclick="comment(${p.id})">发送评论</button>
+          <div id="cl${p.id}"></div>
+        </div>
+        <div id="show${p.id}"></div>
+      </div>`).join('');
+    posts.forEach(p => loadComments(p.id));
+  } catch (e) {
+    list.innerHTML = '<div class="empty">加载失败 😿<br><span style="font-size:11px">' + esc(e.message) + '</span><br><br><button class="btn-mini" onclick="loadPosts()">再试一次</button></div>';
+  }
+}
+
+async function loadComments(pid) {
+  try {
+    const r = await fetch(URL + '/rest/v1/comments?select=*&post_id=eq.' + pid + '&order=created_at.asc', { headers: H });
+    const cs = await r.json();
+    const box = document.getElementById('show' + pid);
+    if (!box || !cs.length) return;
+    box.innerHTML = cs.map(c => `
+      <div class="comment"><b>${esc(c.author_name)}</b> <span>${esc(c.content)}</span></div>`).join('');
+  } catch (e) {}
+}
+
+function toggleC(pid) {
+  const f = document.getElementById('c' + pid);
+  f.style.display = f.style.display === 'block' ? 'none' : 'block';
+}
+
+async function comment(pid) {
+  const n = document.getElementById('cn' + pid).value.trim() || '匿名';
+  const t = document.getElementById('ct' + pid).value.trim();
+  if (!t) { alert('说点什么再发吧～'); return; }
+  try {
+    const r = await fetch(URL + '/rest/v1/comments', {
+      method: 'POST', headers: H,
+      body: JSON.stringify({ post_id: pid, author_name: n, content: t })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    document.getElementById('ct' + pid).value = '';
+    loadComments(pid);
+  } catch (e) { alert('发送失败：' + e.message); }
+}
+
+async function publish() {
+  const a = document.getElementById('author').value.trim() || '匿名铲屎官';
+  const t = document.getElementById('petType').value;
+  const pn = document.getElementById('petName').value.trim();
+  const c = document.getElementById('content').value.trim();
+  const img = document.getElementById('imageUrl').value.trim();
+  if (!c) { alert('写点内容再发吧～'); return; }
+  try {
+    const r = await fetch(URL + '/rest/v1/posts', {
+      method: 'POST', headers: H,
+      body: JSON.stringify({ author_name: a, pet_type: t, pet_name: pn || null, content: c, image_url: img || null })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    document.getElementById('content').value = '';
+    document.getElementById('imageUrl').value = '';
+    loadPosts();
+  } catch (e) { alert('发布失败：' + e.message); }
+}
+
+async function backup() {
+  try {
+    const [p, c] = await Promise.all([
+      fetch(URL + '/rest/v1/posts?select=*&order=created_at.desc', { headers: H }).then(r => r.json()),
+      fetch(URL + '/rest/v1/comments?select=*&order=created_at.asc', { headers: H }).then(r => r.json())
+    ]);
+    const data = JSON.stringify({ posts: p, comments: c, exported_at: new Date().toISOString() }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '喵汪星球备份_' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    alert('备份好了！选「存储到文件」📦');
+  } catch (e) { alert('备份失败：' + e.message); }
+}
+
+loadPosts();
+</script>
+</body>
+</html>
