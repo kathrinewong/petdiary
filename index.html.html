@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>喵汪星球 - 宠物社交平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#FF8FB1;--pink-d:#F5638F;--pink-l:#FFE8EF;
+  --mint:#7ED9C6;--lemon:#FFD66B;--taro:#B79CFF;
+  --bg:#FFF7F9;--card:#ffffff;--txt:#5A4A50;--txt-l:#A29399;
+  --shadow:0 4px 18px rgba(245,99,143,0.10);--radius:22px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',Roboto,system-ui,sans-serif;
+  background:var(--bg);color:var(--txt);min-height:100vh}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+input,textarea,select{font-family:inherit;outline:none;border:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#F7C9D6;border-radius:3px}
+.hide{display:none!important}
+
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;
+  background:linear-gradient(135deg,#FFE0EC 0%,#FFF3F7 50%,#EAF9F4 100%);padding:24px}
+.login-card{background:var(--card);border-radius:32px;padding:44px 38px 34px;width:400px;max-width:100%;
+  box-shadow:0 20px 60px rgba(245,99,143,0.18);text-align:center}
+.login-card h1{font-size:28px;font-weight:800;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--pink),var(--taro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-card p.sub{color:var(--txt-l);font-size:14px;margin-bottom:26px}
+.login-card .logo-icon{font-size:58px;margin-bottom:6px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.login-card input{width:100%;padding:14px 18px;border-radius:14px;background:#FFF3F6;font-size:15px;margin-bottom:12px;transition:.2s;color:var(--txt)}
+.login-card input:focus{background:#fff;box-shadow:0 0 0 2px var(--pink)}
+.login-card .btn-primary{width:100%;padding:14px;border-radius:14px;font-size:17px;font-weight:700;color:#fff;margin-top:4px;
+  background:linear-gradient(90deg,var(--pink),var(--pink-d));transition:.25s}
+.login-card .register-link{margin-top:16px;font-size:13px;color:var(--txt-l)}
+.login-card .register-link span{color:var(--pink-d);cursor:pointer;font-weight:600}
+.login-card .msg{font-size:12px;margin-top:10px;min-height:16px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(90,74,80,.35);z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(2px)}
+.modal-box{background:#fff;border-radius:28px;padding:32px 28px 24px;width:440px;max-width:100%;box-shadow:0 20px 80px rgba(0,0,0,.2);max-height:88vh;overflow-y:auto}
+.modal-box h2{font-size:22px;margin-bottom:18px}
+.modal-box label{font-size:13px;color:var(--txt-l);display:block;margin-top:12px;margin-bottom:4px}
+.modal-box input,.modal-box select{width:100%;padding:11px 14px;border-radius:12px;background:#FFF3F6;font-size:14px;color:var(--txt)}
+.modal-box .btn-row{display:flex;gap:12px;margin-top:20px}
+.modal-box .btn-row button{flex:1;padding:12px;border-radius:14px;font-size:15px;font-weight:600}
+.btn-cancel{background:#F3EEF0;color:var(--txt-l)}
+.btn-confirm{background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff}
+
+#mainApp{display:none}
+.top-bar{position:sticky;top:0;z-index:100;background:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(245,99,143,.07)}
+.top-bar .brand{font-size:20px;font-weight:800;background:linear-gradient(90deg,var(--pink),var(--taro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-bar .user-info{display:flex;align-items:center;gap:10px}
+.avatar-mini{width:40px;height:40px;border-radius:50%;background:var(--pink-l);display:flex;align-items:center;justify-content:center;font-size:21px;border:2px solid #fff;box-shadow:0 2px 8px rgba(245,99,143,.2);overflow:hidden;flex-shrink:0}
+.avatar-mini img{width:100%;height:100%;object-fit:cover}
+.top-bar .user-info .name{font-weight:600;font-size:14px}
+.logout-btn{background:none;color:#C9BCC1;font-size:13px;padding:4px 8px}
+.container{display:flex;max-width:1240px;margin:0 auto;padding:16px 20px;gap:22px}
+.left-sidebar{width:210px;flex-shrink:0}
+.main-content{flex:1;min-width:0}
+.right-sidebar{width:280px;flex-shrink:0}
+.nav-card{background:#fff;border-radius:var(--radius);padding:14px 0;box-shadow:var(--shadow);overflow:hidden}
+.nav-item{display:flex;align-items:center;gap:11px;padding:12px 18px;font-size:15px;color:var(--txt);transition:.2s;cursor:pointer;margin:2px 8px;border-radius:14px}
+.nav-item:hover{background:var(--pink-l);color:var(--pink-d)}
+.nav-item.active{background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(245,99,143,.3)}
+.nav-item .icon{font-size:20px;width:26px;text-align:center}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.feed-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.feed-header h2{font-size:22px}
+.feed-filter{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.feed-filter button{padding:6px 15px;border-radius:20px;background:#fff;font-size:13px;color:var(--txt-l);border:1px solid #F5E3E9;transition:.2s}
+.feed-filter button.active{background:var(--pink-d);color:#fff;border-color:transparent}
+.post-card{background:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.post-card .post-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--pink-l);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;border:2px solid #fff;box-shadow:0 2px 8px rgba(245,99,143,.15);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.post-card .post-header .info .name{font-weight:600;font-size:15px}
+.post-card .post-header .info .time{font-size:12px;color:var(--txt-l)}
+.post-card .post-header .tag{margin-left:auto;padding:3px 12px;border-radius:12px;font-size:12px;background:#FFF3C4;color:#B8860B;font-weight:600}
+.post-card .content{font-size:15px;line-height:1.65;margin-bottom:12px;white-space:pre-wrap;word-break:break-word}
+.post-card .actions{display:flex;gap:18px;font-size:14px;color:var(--txt-l);border-top:1px solid #FBEFF3;padding-top:12px}
+.post-card .actions span{cursor:pointer;transition:.2s;display:flex;align-items:center;gap:4px}
+.post-card .actions span:hover{color:var(--pink-d);transform:scale(1.05)}
+.post-card .actions .liked{color:var(--pink-d);font-weight:600}
+.new-post-area{background:#fff;border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.new-post-area textarea{width:100%;min-height:70px;padding:12px 14px;border-radius:14px;background:#FFF6F8;font-size:14px;resize:vertical;margin-bottom:10px;color:var(--txt)}
+.post-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.post-tools select{padding:8px 12px;border-radius:10px;background:#FFF6F8;font-size:13px;color:var(--txt)}
+.tool-btn{padding:8px 13px;border-radius:10px;background:#FFF6F8;font-size:13px;color:var(--txt);border:1px solid #F7E1E8;transition:.2s;font-weight:500}
+.tool-btn:hover{background:var(--pink-l);color:var(--pink-d);border-color:var(--pink)}
+.tool-btn.on{background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff;border-color:transparent}
+.btn-post{margin-left:auto;padding:9px 24px;border-radius:14px;background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff;font-weight:600;font-size:14px;box-shadow:0 4px 12px rgba(245,99,143,.3)}
+.img-preview-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.img-preview-item{position:relative;width:74px;height:74px;border-radius:12px;overflow:hidden;border:2px solid #FFD9E4}
+.img-preview-item img{width:100%;height:100%;object-fit:cover}
+.img-preview-item .del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#F5638F;color:#fff;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.post-imgs{margin-bottom:10px;border-radius:14px;overflow:hidden}
+.post-imgs img{width:100%;max-height:260px;object-fit:cover;cursor:pointer;display:block;transition:.2s}
+.post-imgs img:hover{opacity:.9}
+
+.emo-panel{background:#fff;border:1px solid #F7E1E8;border-radius:16px;padding:10px;margin-bottom:10px;display:none}
+.emo-panel.show{display:block;animation:fadeUp .2s ease}
+.emo-panel .tabs{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+.emo-panel .tabs button{padding:4px 11px;border-radius:12px;font-size:12px;background:#FFF6F8;color:var(--txt-l);border:1px solid #F7E1E8}
+.emo-panel .tabs button.on{background:var(--pink);color:#fff;border-color:transparent}
+.emo-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-height:170px;overflow-y:auto}
+.emo-grid span{font-size:23px;text-align:center;padding:4px 0;border-radius:9px;cursor:pointer;transition:.15s;line-height:1.2}
+.emo-grid span:hover{background:var(--pink-l);transform:scale(1.18)}
+
+.chat-list{margin-top:8px}
+.chat-item{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;border-radius:16px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;transition:.2s}
+.chat-item:hover{background:var(--pink-l);transform:translateX(3px)}
+.chat-item .info{flex:1;min-width:0}
+.chat-item .info .name{font-weight:600;font-size:15px}
+.chat-item .info .preview{font-size:13px;color:var(--txt-l);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-window{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;height:520px}
+.chat-window .chat-title{padding:14px 18px;font-weight:600;font-size:16px;border-bottom:1px solid #FBEFF3;display:flex;align-items:center;gap:10px}
+.back-btn{background:none;font-size:19px;color:var(--txt-l);padding:0 4px}
+.chat-messages{flex:1;padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:74%;padding:10px 15px;border-radius:18px;font-size:14px;line-height:1.5;animation:msgIn .2s ease;word-break:break-word}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--pink),var(--pink-d));color:#fff;border-bottom-right-radius:4px}
+.msg.other{align-self:flex-start;background:#F5F0F2;color:var(--txt);border-bottom-left-radius:4px}
+.msg .sender{font-size:11px;opacity:.75;margin-bottom:3px}
+.chat-input-area{display:flex;gap:8px;padding:11px 14px;border-top:1px solid #FBEFF3;align-items:center;flex-wrap:wrap}
+.chat-input-area input{flex:1;min-width:90px;padding:11px 14px;border-radius:14px;background:#FFF6F8;font-size:14px;color:var(--txt)}
+.chat-input-area button{padding:11px 16px;border-radius:13px;background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff;font-weight:600;font-size:14px}
+.icon-btn{padding:10px 12px!important;border-radius:13px!important;background:#FFF6F8!important;color:var(--txt)!important;border:1px solid #F7E1E8;font-size:16px}
+.icon-btn.on{background:var(--pink-l)!important;color:var(--pink-d)!important;border-color:var(--pink)}
+
+.friend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+.friend-card{background:#fff;border-radius:18px;padding:18px 14px 14px;text-align:center;box-shadow:var(--shadow);transition:.2s}
+.friend-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(245,99,143,.16)}
+.avatar-big{width:66px;height:66px;border-radius:50%;background:var(--pink-l);display:flex;align-items:center;justify-content:center;font-size:33px;margin:0 auto 9px;border:3px solid #fff;box-shadow:0 3px 10px rgba(245,99,143,.18);overflow:hidden}
+.avatar-big img{width:100%;height:100%;object-fit:cover}
+.friend-card .name{font-weight:600;font-size:15px}
+.friend-card .breed{font-size:12px;color:var(--txt-l);margin:2px 0 6px}
+.friend-card .owner{font-size:12px;color:#C9BCC1;margin-bottom:8px}
+.btn-chat{padding:6px 17px;border-radius:20px;background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff;font-size:13px;font-weight:500;display:inline-block}
+
+.me-hero{background:linear-gradient(135deg,#FFE1EA,#F3E9FF 60%,#E2F7F1);border-radius:26px;padding:26px 20px;text-align:center;box-shadow:var(--shadow);margin-bottom:16px}
+.me-hero .big-avatar{width:92px;height:92px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;margin:0 auto 10px;border:4px solid #fff;box-shadow:0 6px 18px rgba(245,99,143,.25);overflow:hidden;position:relative;cursor:pointer}
+.me-hero .big-avatar img{width:100%;height:100%;object-fit:cover}
+.me-hero .p-name{font-size:22px;font-weight:800;color:#4A3A40}
+.me-hero .p-breed{font-size:13px;color:#8A7A80;margin:3px 0 10px}
+.me-hero .badge-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.mini-badge{padding:3px 11px;border-radius:12px;font-size:11px;font-weight:600;background:#fff;color:var(--pink-d);box-shadow:0 2px 6px rgba(245,99,143,.12)}
+.mini-badge.mint{color:#2FA98C}.mini-badge.taro{color:#8B6BD6}.mini-badge.lemon{color:#C99000}
+.btn-edit{padding:7px 20px;border-radius:20px;background:#fff;color:var(--pink-d);font-size:13px;font-weight:600;border:1px solid var(--pink);box-shadow:0 2px 8px rgba(245,99,143,.12)}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-box{background:#fff;border-radius:18px;padding:15px 8px;text-align:center;box-shadow:var(--shadow);transition:.2s}
+.stat-box .num{font-size:21px;font-weight:800;background:linear-gradient(90deg,var(--pink),var(--taro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-box .label{font-size:12px;color:var(--txt-l);margin-top:2px}
+.me-menu{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.me-menu .row{display:flex;align-items:center;gap:11px;padding:14px 18px;font-size:14px;cursor:pointer;transition:.15s;border-bottom:1px solid #FBEFF3}
+.me-menu .row:last-child{border-bottom:none}
+.me-menu .row:hover{background:var(--pink-l)}
+.me-menu .row .ico{font-size:19px;width:24px;text-align:center}
+.me-menu .row .arrow{margin-left:auto;color:#D9CCD1;font-size:13px}
+.me-menu .row .val{margin-left:auto;color:var(--txt-l);font-size:12px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}
+.avatar-picker span{font-size:28px;text-align:center;padding:6px 0;border-radius:12px;cursor:pointer;transition:.15s;border:2px solid transparent}
+.avatar-picker span:hover{background:var(--pink-l)}
+.avatar-picker span.on{background:var(--pink-l);border-color:var(--pink)}
+.tip-line{font-size:12px;color:var(--txt-l);line-height:1.6;background:#FFF6F8;padding:9px 11px;border-radius:10px;margin-top:8px}
+.side-card{background:#fff;border-radius:var(--radius);padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.side-card h4{font-size:15px;margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.rank-item{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:14px;cursor:pointer;border-radius:8px;transition:.15s}
+.rank-item:hover{background:var(--pink-l);padding-left:5px}
+.rank-item .r-num{width:18px;font-weight:800;color:var(--pink-d)}
+.rank-item .r-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-item .r-like{color:var(--txt-l);font-size:12px}
+.tip-text{font-size:13px;color:#8A7A80;line-height:1.65;background:#FFFBEA;padding:11px;border-radius:12px;border-left:3px solid var(--lemon)}
+.tip-badge{display:inline-block;font-size:10px;background:var(--lemon);color:#7A5B00;padding:2px 8px;border-radius:8px;font-weight:700;margin-bottom:6px}
+.toast{background:rgba(74,58,64,.93);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;box-shadow:0 5px 18px rgba(0,0,0,.22);animation:tIn .25s ease}
+.toast.ok{background:rgba(47,169,140,.95)}
+.toast.err{background:rgba(245,99,143,.95)}
+@keyframes tIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+#toastWrap{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:4000;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+#lightbox{position:fixed;inset:0;background:rgba(40,30,35,.88);z-index:3000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+#lightbox img{max-width:92vw;max-height:86vh;border-radius:12px}
+.lb-close{position:absolute;top:18px;right:24px;font-size:32px;color:#fff;background:none;line-height:1}
+
+/* ===== 私聊 / 评论 / 多图 ===== */
+.chat-tabs{display:flex;gap:8px;margin-bottom:12px}
+.chat-tabs button{flex:1;padding:9px;border-radius:14px;background:#fff;font-size:14px;font-weight:600;
+  color:var(--txt-l);border:1px solid #F5E3E9;transition:.2s}
+.chat-tabs button.on{background:linear-gradient(90deg,var(--pink),var(--pink-d));color:#fff;border-color:transparent;
+  box-shadow:0 4px 12px rgba(245,99,143,.3)}
+.dm-empty{text-align:center;color:#C9BCC1;font-size:13px;padding:22px 10px;line-height:1.7}
+.dm-badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:10px;background:#F5638F;color:#fff;
+  font-size:10px;font-weight:700;text-align:center;line-height:15px;margin-left:auto}
+.nav-item .dm-badge{margin-left:auto}
+.chat-item .dm-badge{margin-left:auto;flex-shrink:0}
+.post-imgs.multi{grid-template-columns:repeat(3,1fr);max-width:420px}
+.post-imgs.multi img{height:96px}
+.cmt-box{margin-top:10px;padding-top:10px;border-top:1px dashed #FBEFF3}
+.cmt-loading{font-size:12px;color:var(--txt-l);text-align:center;padding:8px}
+.cmt-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;max-height:280px;overflow-y:auto}
+.cmt-empty{font-size:12px;color:#C9BCC1;text-align:center;padding:8px}
+.cmt-item{display:flex;gap:8px;align-items:flex-start}
+.cmt-av{width:30px;height:30px;border-radius:50%;background:var(--pink-l);display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0;overflow:hidden;border:1.5px solid #fff;
+  box-shadow:0 1px 4px rgba(245,99,143,.15)}
+.cmt-av img{width:100%;height:100%;object-fit:cover}
+.cmt-body{flex:1;min-width:0}
+.cmt-meta{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.cmt-name{font-size:12px;font-weight:600;color:var(--txt)}
+.cmt-time{font-size:10px;color:var(--txt-l)}
+.cmt-del{font-size:10px;color:#C9BCC1;margin-left:auto;cursor:pointer}
+.cmt-del:hover{color:var(--pink-d)}
+.cmt-txt{font-size:13px;line-height:1.55;color:var(--txt);word-break:break-word;white-space:pre-wrap}
+.cmt-input-row{display:flex;gap:6px}
+.cmt-input-row input{flex:1;min-width:0;padding:8px 12px;border-radius:12px;background:#FFF6F8;
+  font-size:13px;color:var(--txt)}
+.cmt-input-row button{padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,var(--pink),var(--pink-d));
+  color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+
+@media(max-width:1000px){.right-sidebar{display:none}.left-sidebar{width:178px}}
+@media(max-width:680px){
+  .container{flex-direction:column;padding:10px;gap:12px}
+  .left-sidebar{width:100%;position:sticky;top:60px;z-index:90}
+  .nav-card{display:flex;overflow-x:auto;padding:7px;border-radius:16px;gap:4px}
+  .nav-item{flex-shrink:0;margin:0;padding:9px 13px;font-size:13px;white-space:nowrap}
+  .feed-filter{margin-left:0}
+  .friend-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .login-card{padding:30px 22px}
+  .emo-grid{grid-template-columns:repeat(6,1fr)}
+  .chat-window{height:440px}
+}
+
+/* ===== 头像心情角标 & 右上角心情（新增） ===== */
+.post-header{position:relative;}
+.avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:50%;background:#FCE7EE;font-size:24px;line-height:1;overflow:visible;}
+.avatar>img{border-radius:50%;display:block;}
+.mood-badge{position:absolute;right:-2px;bottom:-2px;font-size:13px;line-height:1;
+  background:#fff;border-radius:50%;padding:1px;box-shadow:0 1px 3px rgba(0,0,0,.18);}
+.mood-corner{position:absolute;right:0;top:2px;font-size:17px;line-height:1;
+  background:linear-gradient(135deg,#FFE0EC,#E8E0FF);border-radius:12px;padding:3px 7px;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-card">
+    <span class="logo-icon">🐾</span>
+    <h1>喵汪星球</h1>
+    <p class="sub">宠物们的专属社交圈</p>
+    <input type="email" id="lEmail" placeholder="邮箱" autocomplete="username">
+    <input type="password" id="lPwd" placeholder="密码" autocomplete="current-password">
+    <button class="btn-primary" onclick="doLogin()">登 录</button>
+    <div class="register-link">还没有宠物？ <span onclick="showRegister()">立即注册</span></div>
+    <div class="msg" id="lMsg"></div>
+  </div>
+</div>
+
+<div id="registerModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <h2>🐶 注册新宠物</h2>
+    <label>主人昵称</label><input type="text" id="rName" placeholder="如：豆豆妈">
+    <label>宠物名字</label><input type="text" id="rPet" placeholder="如：豆豆">
+    <label>宠物类型</label>
+    <select id="rType"><option value="🐱">🐱 猫咪</option><option value="🐶">🐶 狗狗</option><option value="🦜">🦜 其他</option></select>
+    <label>品种</label><input type="text" id="rBreed" placeholder="如：英短 / 柯基">
+    <label>邮箱（用来登录）</label><input type="email" id="rEmail" placeholder="you@example.com" autocomplete="username">
+    <label>密码（至少6位）</label><input type="password" id="rPwd" placeholder="设置密码" autocomplete="new-password">
+    <div class="btn-row"><button class="btn-cancel" onclick="hideRegister()">取消</button><button class="btn-confirm" onclick="doReg()">注册</button></div>
+    <div class="msg" id="rMsg" style="font-size:12px;margin-top:10px;text-align:center"></div>
+  </div>
+</div>
+
+<div id="editModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <h2>✏️ 编辑资料</h2>
+    <label>宠物昵称</label><input type="text" id="editPetName" placeholder="宠物名字">
+    <label>主人昵称</label><input type="text" id="editOwner" placeholder="如：豆豆妈">
+    <label>品种</label><input type="text" id="editBreed" placeholder="如：英短">
+    <label>年龄（岁）</label><input type="number" id="editAge" min="0" max="30">
+    <label style="margin-top:14px">🐱 选择一个头像</label>
+    <div class="avatar-picker" id="avatarPicker"></div>
+    <div class="tip-line">💡 想用自己的照片？把图片传到图床，把链接贴下面。</div>
+    <label>头像图片链接（选填）</label><input type="text" id="editAvatar" placeholder="https://...">
+    <div class="btn-row"><button class="btn-cancel" onclick="hideEdit()">取消</button><button class="btn-confirm" onclick="confirmEdit()">保存</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" style="display:none" id="birthModal">
+  <div class="modal-box" style="max-width:400px">
+    <h2>🎂 宠物生日提醒</h2>
+    <label>生日日期</label>
+    <input type="date" id="birthDate">
+    <div class="tip-line" id="birthPreview">记录下来，主页会自动算年龄～</div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="clearBirthday()">清除</button>
+      <button class="btn-cancel" onclick="hideBirthday()">关闭</button>
+      <button class="btn-confirm" onclick="saveBirthday()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="mainApp">
+  <div class="top-bar">
+    <div class="brand">🐾 喵汪星球</div>
+    <div class="user-info">
+      <div class="avatar-mini" id="topAvatar">🐱</div>
+      <span class="name" id="topName">—</span>
+      <button class="logout-btn" onclick="logout()">退出</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <aside class="left-sidebar">
+      <nav class="nav-card">
+        <div class="nav-item active" data-tab="feed" onclick="switchTab('feed')"><span class="icon">📰</span> 动态广场</div>
+        <div class="nav-item" data-tab="chat" onclick="switchTab('chat')"><span class="icon">💬</span> 宠物聊天<span class="dm-badge" id="chatBadge" style="display:none">0</span></div>
+        <div class="nav-item" data-tab="friends" onclick="switchTab('friends')"><span class="icon">🐾</span> 好友圈</div>
+        <div class="nav-item" data-tab="profile" onclick="switchTab('profile')"><span class="icon">👤</span> 我的主页</div>
+        <div class="nav-item" data-tab="me" onclick="switchTab('me')"><span class="icon">💗</span> 我的</div>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div id="panelFeed" class="panel active">
+        <div class="feed-header">
+          <h2>📰 动态广场</h2>
+          <div class="feed-filter" id="feedFilter">
+            <button class="active" data-filter="all" onclick="setFilter('all')">全部</button>
+            <button data-filter="cat" onclick="setFilter('cat')">🐱 猫</button>
+            <button data-filter="dog" onclick="setFilter('dog')">🐶 狗</button>
+            <button data-filter="other" onclick="setFilter('other')">🦜 其他</button>
+          </div>
+        </div>
+        <div class="new-post-area">
+          <div class="img-preview-row" id="imgPreviewRow"></div>
+          <textarea id="postContent" placeholder="分享一下你家毛孩子的日常吧…"></textarea>
+          <div class="emo-panel" id="emoPanelFeed"></div>
+          <div class="post-tools">
+            <select id="postMood">
+              <option value="😊 开心">😊 开心</option>
+              <option value="🥺 卖萌">🥺 卖萌</option>
+              <option value="🍽️ 饿了">🍽️ 饿了</option>
+              <option value="😈 调皮">😈 调皮</option>
+              <option value="💤 睡觉">💤 睡觉</option>
+              <option value="✨ 日常">✨ 日常</option>
+            </select>
+            <button class="tool-btn" id="btnEmoFeed" onclick="toggleEmoPanel('feed')">😸 表情</button>
+            <button class="tool-btn" onclick="document.getElementById('imgInput').click()">📸 图片</button>
+            <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="onPickImage(this)">
+            <button class="btn-post" onclick="createPost()">发 布</button>
+          </div>
+        </div>
+        <div id="feedList"></div>
+      </div>
+
+      <div id="panelChat" class="panel">
+        <div id="chatListView">
+          <h2 style="margin-bottom:8px">💬 宠物聊天</h2>
+          <div class="chat-tabs">
+            <button id="tabDm" class="on" onclick="switchChatMode('dm')">💌 私聊</button>
+            <button id="tabHall" onclick="switchChatMode('hall')">🏠 大厅</button>
+          </div>
+          <div id="dmListBox"></div>
+          <div id="hallBox" style="display:none">
+            <p style="color:var(--txt-l);font-size:13px;margin-bottom:10px">星球公共聊天室，大家一起唠嗑 👇</p>
+            <div id="chatListContainer" class="chat-list"></div>
+          </div>
+        </div>
+        <div id="chatWindowView" style="display:none">
+          <div class="chat-window">
+            <div class="chat-title">
+              <button class="back-btn" onclick="closeChatWindow()">←</button>
+              <span id="chatPartnerName">聊天中</span>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-area">
+              <input type="text" id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter') sendMessage()">
+              <button class="icon-btn" id="btnEmoChat" onclick="toggleEmoPanel('chat')" title="表情">😸</button>
+              <button onclick="sendMessage()">发送</button>
+            </div>
+            <div class="emo-panel" id="emoPanelChat" style="margin:0 14px 10px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelFriends" class="panel">
+        <h2 style="margin-bottom:6px">🐾 好友圈</h2>
+        <p style="color:var(--txt-l);font-size:13px;margin-bottom:14px">这里都是星球上的毛孩子，点一下就能搭话～</p>
+        <div id="friendGrid" class="friend-grid"></div>
+      </div>
+
+      <div id="panelProfile" class="panel">
+        <div class="me-hero" style="margin-bottom:16px">
+          <div class="big-avatar" id="myAvatar">🐱</div>
+          <div class="p-name" id="myName">—</div>
+          <div class="p-breed" id="myBreed">—</div>
+          <div class="badge-row" id="myBadges"></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="num" id="myPostCount">0</div><div class="label">动态</div></div>
+          <div class="stat-box"><div class="num" id="myFriendCount">0</div><div class="label">好友</div></div>
+          <div class="stat-box"><div class="num" id="myLikeCount">0</div><div class="label">获赞</div></div>
+        </div>
+        <h3 style="margin:18px 0 10px;font-size:17px">我的动态</h3>
+        <div id="myPosts"></div>
+      </div>
+
+      <div id="panelMe" class="panel">
+        <div class="me-hero">
+          <div class="big-avatar" id="meAvatar"><span id="meAvatarText">🐱</span></div>
+          <div class="p-name" id="meName">—</div>
+          <div class="p-breed" id="meBreed">—</div>
+          <div class="badge-row" id="meBadges"></div>
+          <button class="btn-edit" onclick="openEdit()">✏️ 编辑资料</button>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box"><div class="num" id="mePostCount">0</div><div class="label">动态</div></div>
+          <div class="stat-box"><div class="num" id="meLikeCount">0</div><div class="label">获赞</div></div>
+          <div class="stat-box"><div class="num" id="meDayCount">0</div><div class="label">陪伴天数</div></div>
+        </div>
+
+        <div class="me-menu">
+          <div class="row" onclick="openEdit()"><span class="ico">🐱</span> 宠物昵称<span class="val" id="valPetName">-</span><span class="arrow">›</span></div>
+          <div class="row" onclick="openEdit()"><span class="ico">👤</span> 主人昵称<span class="val" id="valOwner">-</span><span class="arrow">›</span></div>
+          <div class="row" onclick="resetAvatar()"><span class="ico">🔄</span> 恢复默认表情头像<span class="arrow">›</span></div>
+        </div>
+
+        <div class="me-menu">
+          <div class="row" onclick="openBirthday()"><span class="ico">🎂</span> 宠物生日提醒<span class="val" id="valBirthday">未设置</span><span class="arrow">›</span></div>
+          <div class="row" onclick="exportData()"><span class="ico">📦</span> 导出我的数据<span class="arrow">›</span></div>
+          <div class="row" onclick="logout()"><span class="ico">🚪</span> 退出登录<span class="arrow">›</span></div>
+        </div>
+        <p style="text-align:center;font-size:11px;color:#C9BCC1;margin-top:6px">喵汪星球 v6 · 数据云端同步</p>
+      </div>
+    </main>
+
+    <aside class="right-sidebar">
+      <div class="side-card"><h4>🏆 最受欢迎</h4><div id="rankList"></div></div>
+      <div class="side-card">
+        <h4>🧠 宠物小知识</h4>
+        <span class="tip-badge">小知识</span>
+        <div class="tip-text" id="tipText">猫咪一天需要睡 12～16 小时，幼猫甚至能睡 20 小时。它们不是懒，是在攒力气半夜跑酷。</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+<div id="lightbox" style="display:none" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">×</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+/* ==================== 配置 ==================== */
+const SUPABASE_URL = 'https://baneuxpwxktndazpifag.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ThPW1bkGYsZM1TLQ788nLg_ixA2ul1l';
+
+let currentUser = null;
+let myUid = null;
+let myProfile = null;   /* profiles: id, nickname, pet_name, pet_type */
+let myPet = null;       /* pets: id, user_id, name, type, breed, avatar, age */
+let allPosts = [];
+let allPets = [];       /* 好友圈用：pets 表全量 */
+let allProfiles = [];   /* profiles 表全量 */
+let currentFilter = 'all';
+/* 图片改用 pendingImgs 数组（最多 4 张） */
+let chatTimer = null;
+let emoGroups = {
+  '猫': ['😺','😸','😹','😻','😼','😽','🙀','😿','😾','🐱','🐈','🐈‍⬛'],
+  '狗': ['🐶','🐕','🦮','🐩','🐕‍🦺','🐾','🦴','🎾'],
+  '心情': ['😊','🥰','😍','🤩','😘','😋','😜','🤪','😎','🥳','😭','😤','🥺','😴','🤤','😇'],
+  '食物': ['🍖','🍗','🥩','🐟','🍣','🥫','🍚','🥛','🍎','🍌','🥕','🍪','🎂','🍰','🧁','🍬'],
+  '自然': ['🌸','🌺','🌻','🌷','🌹','🍀','🌿','🌵','🌳','🌈','☀️','🌙','⭐','❄️','🍁','🌊'],
+  '物件': ['🎀','🎈','🎁','🧸','🪀','🎵','📷','💤','❤️','💕','💖','✨','👍','👏','🙌','💐']
+};
+
+/* ==================== 工具 ==================== */
+function $(id){return document.getElementById(id);}
+function toast(msg,type){
+  const w=$('toastWrap');const d=document.createElement('div');
+  d.className='toast'+(type?' '+type:'');d.textContent=msg;w.appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transition='.3s';setTimeout(()=>d.remove(),300);},2200);
+}
+
+/* ===== 头像多样化 & 心情状态（新增，不影响其他逻辑） ===== */
+/* 品种/类型 → 候选头像池，同一名字永远得到同一个头像 */
+const AVATAR_POOL={
+  cat:['🐱','😺','😸','😹','😻','😼','😽','🙀','😿','😾','🐈','🖤','🧡'],
+  dog:['🐶','🐕','🐩','🦮','🐕‍🦺','🥰','😄','🐾'],
+  rabbit:['🐰','🐇','🥕'],
+  bird:['🦜','🐦','🕊️','🦩','🐧'],
+  fish:['🐟','🐠','🐡','🦈'],
+  hamster:['🐹','🐭','🐁'],
+  turtle:['🐢'],
+  horse:['🐴','🐎'],
+  other:['🐾','🦊','🦝','🦁','🐯','🐨','🐼','🦄','🐵','🙈','🙉','🙊','🦉','🦋','🌟']
+};
+function hashStr(s){let h=2166136261;const t=(s||'').toString();
+  for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;}
+function poolOf(ptype){
+  const t=(ptype||'').toString();
+  if(t.indexOf('猫')>=0||t.indexOf('🐱')>=0||t.indexOf('🐈')>=0||t==='cat')return AVATAR_POOL.cat;
+  if(t.indexOf('狗')>=0||t.indexOf('犬')>=0||t.indexOf('🐶')>=0||t.indexOf('🐕')>=0||t==='dog')return AVATAR_POOL.dog;
+  if(t.indexOf('兔')>=0||t.indexOf('🐰')>=0)return AVATAR_POOL.rabbit;
+  if(t.indexOf('鸟')>=0||t.indexOf('鹦鹉')>=0||t.indexOf('🦜')>=0)return AVATAR_POOL.bird;
+  if(t.indexOf('鱼')>=0||t.indexOf('🐟')>=0)return AVATAR_POOL.fish;
+  if(t.indexOf('鼠')>=0||t.indexOf('仓鼠')>=0||t.indexOf('🐹')>=0)return AVATAR_POOL.hamster;
+  if(t.indexOf('龟')>=0||t.indexOf('🐢')>=0)return AVATAR_POOL.turtle;
+  if(t.indexOf('马')>=0||t.indexOf('🐴')>=0)return AVATAR_POOL.horse;
+  return AVATAR_POOL.other;
+}
+/* 按 宠物名+主人名 取一个稳定的头像；已上传自定义图片则优先用图 */
+function pickAvatar(rawAv,petName,ownerName,ptype){
+  if(rawAv&&rawAv.toString().indexOf('http')===0)return rawAv;
+  const pool=poolOf(ptype);
+  const custom=(rawAv&&rawAv.toString().trim())?rawAv.toString().trim():'';
+  if(custom&&pool.indexOf(custom)>=0)return custom;
+  return pool[hashStr((petName||'')+'·'+(ownerName||''))%pool.length];
+}
+/* 心情文字 → emoji 角标 */
+const MOOD_EMOJI={'开心':'😊','快乐':'😊','高兴':'😊','调皮':'😈','淘气':'😈','饿了':'🍽️','饥饿':'🍽️','馋':'🍽️',
+  '困':'😴','想睡':'😴','睡觉':'😴','无聊':'🥱','生气':'😤','愤怒':'😤','委屈':'🥺','难过':'😢','伤心':'😢',
+  '撒娇':'🥰','求抱抱':'🥰','黏人':'🥰','兴奋':'🤩,' ,'激动':'🤩','生病':'🤒','不舒服':'🤒','害怕':'😨',
+  '好奇':'🤔','疑惑':'🤔','高冷':'😼','傲娇':'😼','洗澡':'🛁','散步':'🚶','玩耍':'🎾','晒太阳':'☀️'};
+function moodIcon(m){
+  if(!m)return '';
+  const t=m.toString().trim();
+  if(/^\p{Emoji}/u.test(t)||/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t))return '';
+  return MOOD_EMOJI[t]||'💭';
+}
+
+function esc(s){return (s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function timeAgo(ts){
+  if(!ts)return '刚刚';
+  const d=(Date.now()-new Date(ts).getTime())/1000;
+  if(d<60)return '刚刚';
+  if(d<3600)return Math.floor(d/60)+'分钟前';
+  if(d<86400)return Math.floor(d/3600)+'小时前';
+  if(d<2592000)return Math.floor(d/86400)+'天前';
+  return new Date(ts).toLocaleDateString('zh-CN');
+}
+function avatarHTML(a,size){
+  const s=size||'44px';
+  if(a&&a.startsWith('http'))return '<img src="'+esc(a)+'" style="width:'+s+';height:'+s+';object-fit:cover;border-radius:50%" onerror="this.style.display=\'none\'">';
+  return esc(a||'🐱');
+}
+
+/* ==================== Supabase 封装 ==================== */
+async function sb(path,opt={}){
+  const token=(currentUser&&currentUser.access_token)||SUPABASE_KEY;
+  const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+  Object.assign(headers,opt.headers||{});
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+    method:opt.method||'GET',headers,
+    body:opt.body?JSON.stringify(opt.body):undefined
+  });
+  if(!res.ok){const t=await res.text();throw new Error(t||('HTTP '+res.status));}
+  const txt=await res.text();
+  return txt?JSON.parse(txt):null;
+}
+async function authCall(endpoint,body){
+  const res=await fetch(SUPABASE_URL+'/auth/v1/'+endpoint,{
+    method:'POST',
+    headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error_description||data.msg||data.message||'认证失败');
+  return data;
+}
+
+/* ==================== 登录 / 注册 ==================== */
+async function doLogin(){
+  const email=$('lEmail').value.trim(),pwd=$('lPwd').value;
+  const m=$('lMsg');
+  if(!email||!pwd){m.style.color='#F5638F';m.textContent='请填写邮箱和密码';return;}
+  m.style.color='#A29399';m.textContent='登录中…';
+  try{
+    const data=await authCall('token?grant_type=password',{email,password:pwd});
+    currentUser=data;
+try{localStorage.setItem('yw_session_v1',JSON.stringify(data));}catch(e){}
+    myUid=data.user&&data.user.id;
+    await afterAuth();
+  }catch(e){
+    m.style.color='#F5638F';
+    m.textContent=(e.message||'').indexOf('Invalid')>=0?'邮箱或密码错误':e.message;
+  }
+}
+function showRegister(){$('registerModal').style.display='flex';}
+function hideRegister(){$('registerModal').style.display='none';$('rMsg').textContent='';}
+
+async function doReg(){
+  const name=$('rName').value.trim(),pet=$('rPet').value.trim(),type=$('rType').value,
+        breed=$('rBreed').value.trim(),email=$('rEmail').value.trim(),pwd=$('rPwd').value;
+  const m=$('rMsg');
+  if(!name||!pet||!email||!pwd){m.style.color='#F5638F';m.textContent='带 * 的都要填哦';return;}
+  if(pwd.length<6){m.style.color='#F5638F';m.textContent='密码至少 6 位';return;}
+  m.style.color='#A29399';m.textContent='注册中…';
+  try{
+    const data=await authCall('signup',{email,password:pwd});
+    const uid=(data.user&&data.user.id)||data.id;
+    if(!uid)throw new Error('注册返回异常，请稍后重试');
+    currentUser=data;
+try{localStorage.setItem('yw_session_v1',JSON.stringify(data));}catch(e){}
+    myUid=uid;
+    /* profiles: id(uuid), nickname, pet_name, pet_type */
+    await sb('profiles',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates'},body:{
+      id:uid,nickname:name,pet_name:pet,pet_type:type
+    }});
+    /* pets: user_id(uuid), name, type, breed, avatar */
+    await sb('pets',{method:'POST',body:{
+      user_id:uid,name:pet,type:type,breed:breed,avatar:type,age:0
+    }});
+    toast('注册成功！','ok');
+    hideRegister();
+    if(data.access_token){await afterAuth();}
+    else{$('lMsg').style.color='#2FA98C';$('lMsg').textContent='注册成功，去邮箱确认后登录';}
+  }catch(e){m.style.color='#F5638F';m.textContent=e.message;}
+}
+
+async function afterAuth(){
+  $('loginPage').style.display='none';
+  $('mainApp').style.display='block';
+  await loadMyProfile();
+  await Promise.all([loadFeed(),loadFriends(),loadRank()]);
+  renderEmoPanels();
+  checkBirthdayReminder();
+}
+
+async function loadMyProfile(){
+  if(!myUid&&currentUser&&currentUser.user)myUid=currentUser.user.id;
+  if(!myUid)throw new Error('拿不到用户 ID');
+  try{
+    const rows=await sb('profiles?id=eq.'+myUid+'&select=*');
+    myProfile=(rows&&rows[0])||{id:myUid,nickname:'铲屎官',pet_name:'毛孩子',pet_type:'🐱'};
+  }catch(e){myProfile={id:myUid,nickname:'铲屎官',pet_name:'毛孩子',pet_type:'🐱'};}
+  try{
+    const pr=await sb('pets?user_id=eq.'+myUid+'&select=*&limit=1');
+    myPet=(pr&&pr[0])||null;
+  }catch(e){myPet=null;}
+  if(!myPet){
+    /* 老用户没有 pets 记录，补一条 */
+    try{
+      const r=await sb('pets',{method:'POST',headers:{'Prefer':'return=representation'},body:{
+        user_id:myUid,name:myProfile.pet_name||'毛孩子',type:myProfile.pet_type||'🐱',breed:'',avatar:myProfile.pet_type||'🐱',age:0
+      }});
+      myPet=(r&&r[0])||null;
+    }catch(e){}
+  }
+  paintProfile();
+}
+
+function petAvatar(){return (myPet&&myPet.avatar)||(myProfile&&myProfile.pet_type)||'🐱';}
+function petName(){return (myPet&&myPet.name)||(myProfile&&myProfile.pet_name)||'毛孩子';}
+function ownerName(){return (myProfile&&myProfile.nickname)||'铲屎官';}
+
+function paintProfile(){
+  const av=avatarHTML(petAvatar(),'100%');
+  const mini=avatarHTML(petAvatar(),'100%');
+  $('topAvatar').innerHTML=mini;
+  $('topName').textContent=ownerName();
+  const mb=(myPet&&myPet.breed)?myPet.breed:'';
+  const pt=(myPet&&myPet.type)||(myProfile&&myProfile.pet_type)||'';
+  $('meAvatar').innerHTML=av;
+  $('meName').textContent=petName();
+  $('meBreed').textContent=(pt?pt+' ':'')+mb;
+  $('myAvatar').innerHTML=av;
+  $('myName').textContent=petName();
+  $('myBreed').textContent=(pt?pt+' ':'')+mb;
+  $('valPetName').textContent=petName();
+  $('valOwner').textContent=ownerName();
+  const b=getBirthday();
+  $('valBirthday').textContent=b?b:'未设置';
+  let age=(myPet&&myPet.age)?myPet.age:null;
+  if(b){const c=calcAge(b);if(c!==null)age=c;}
+  $('meDayCount').textContent=age!==null?age:'—';
+  const badges=[];
+  if(pt)badges.push('<span class="mini-badge">'+esc(pt)+' '+esc(mb)+'</span>');
+  if(age!==null)badges.push('<span class="mini-badge mint">'+age+' 岁</span>');
+  badges.push('<span class="mini-badge taro">星球居民</span>');
+  $('meBadges').innerHTML=badges.join('');
+  $('myBadges').innerHTML=badges.join('');
+}
+
+function logout(){
+  currentUser=null;myUid=null;myProfile=null;myPet=null;
+try{localStorage.removeItem('yw_session_v1');}catch(e){}
+  $('mainApp').style.display='none';$('loginPage').style.display='flex';
+  $('lPwd').value='';$('lMsg').textContent='';
+  if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
+}
+
+/* ==================== Tab ==================== */
+function switchTab(tab){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const map={feed:'panelFeed',chat:'panelChat',friends:'panelFriends',profile:'panelProfile',me:'panelMe'};
+  $(map[tab]).classList.add('active');
+  if(tab==='profile')renderMyPosts();
+  if(tab==='chat')openChatRoom();
+  if(chatTimer&&tab!=='chat'){clearInterval(chatTimer);chatTimer=null;}
+}
+
+/* ==================== 动态广场 ==================== */
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('#feedFilter button').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));
+  renderFeed();
+}
+
+async function loadFeed(){
+  try{
+    allPosts=await sb('posts?select=*&order=created_at.desc&limit=100')||[];
+  }catch(e){allPosts=[];}
+  renderFeed();
+}
+
+function renderFeed(){
+  const list=$('feedList');
+  let posts=allPosts;
+  if(currentFilter!=='all'){
+    posts=posts.filter(p=>{
+      const t=p.pet_type||'';
+      if(currentFilter==='cat')return t.indexOf('🐱')>=0||t.indexOf('🐈')>=0||t==='cat';
+      if(currentFilter==='dog')return t.indexOf('🐶')>=0||t.indexOf('🐕')>=0||t==='dog';
+      return true;
+    });
+  }
+  if(!posts.length){list.innerHTML='<div style="text-align:center;color:#C9BCC1;padding:40px 0;font-size:14px">还没有动态，快来发第一条吧～</div>';return;}
+  list.innerHTML=posts.map(p=>postCardHTML(p)).join('');
+}
+
+function postImages(p){
+  const out=[];
+  [p.image_url,p.image_url2,p.image_url3,p.image_url4].forEach(u=>{
+    if(u&&typeof u==='string'&&u.trim())out.push(u);
+  });
+  return out;
+}
+
+function postCardHTML(p){
+  const av=pickAvatar(p.avatar,p.pet_name,p.author_name,p.pet_type);
+  const name=p.pet_name||'毛孩子';
+  const owner=p.author_name||'铲屎官';
+  const micon=moodIcon(p.mood);
+  const imgs=postImages(p);
+  let imgHTML='';
+  if(imgs.length){
+    if(imgs.length===1){
+      imgHTML='<div class="post-imgs n1"><img src="'+esc(imgs[0])+'" onclick="openLightbox(\''+esc(imgs[0])+'\')" onerror="this.style.display=\'none\'"></div>';
+    }else{
+      imgHTML='<div class="post-imgs multi">'+imgs.map(u=>
+        '<img src="'+esc(u)+'" onclick="openLightbox(\''+esc(u)+'\')" onerror="this.style.display=\'none\'">').join('')+'</div>';
+    }
+  }
+  const liked=isLiked(p);
+  const cnt=likeCount(p);
+  const mine=(p.user_id===myUid);
+  const cnum=(p.comments||[]).length;
+  return '<div class="post-card" id="post-'+p.id+'">'
+    +'<div class="post-header">'
+    +'<div class="avatar">'+avatarHTML(av,av.indexOf('http')===0?'44px':'34px')+(micon?'<span class="mood-badge">'+micon+'</span>':'')+'</div>'
+    +'<div class="info"><div class="name">'+esc(name)+' · '+esc(owner)+'</div><div class="time">'+timeAgo(p.created_at)+(p.mood?' · '+esc(p.mood):'')+'</div></div>'
+    +(p.mood?'<span class="mood-corner" title="'+esc(p.mood)+'">'+micon+'</span>':'')
+    +'</div>'
+    +'<div class="content">'+esc(p.content)+'</div>'
+    +imgHTML
+    +'<div class="actions">'
+    +'<span class="'+(liked?'liked':'')+'" onclick="toggleLike('+p.id+')">'+(liked?'❤️':'🤍')+' '+cnt+'</span>'
+    +'<span onclick="toggleComments('+p.id+')">💬 '+(cnum?cnum:'评论')+'</span>'
+    +(mine?'<span onclick="deletePost('+p.id+')">🗑️ 删除</span>':'')
+    +'</div>'
+    +'<div class="cmt-box" id="cmt-'+p.id+'" style="display:none"></div>'
+    +'</div>';
+}
+
+/* ==================== 评论 ==================== */
+let commentsOpen={};
+async function toggleComments(id){
+  const box=$('cmt-'+id);if(!box)return;
+  if(commentsOpen[id]){commentsOpen[id]=false;box.style.display='none';return;}
+  commentsOpen[id]=true;
+  box.style.display='block';
+  box.innerHTML='<div class="cmt-loading">加载中…</div>';
+  await renderComments(id);
+}
+async function renderComments(id){
+  const box=$('cmt-'+id);if(!box)return;
+  let list=[];
+  try{list=await sb('comments?post_id=eq.'+id+'&select=*&order=created_at.asc&limit=100')||[];}
+  catch(e){list=[];}
+  const p=allPosts.find(x=>x.id===id);
+  if(p)p.comments=list;
+  let h='<div class="cmt-list">';
+  if(!list.length){h+='<div class="cmt-empty">还没人评论，来抢沙发～</div>';}
+  else{
+    h+=list.map(c=>{
+      const av=c.avatar||'🐱';
+      const mine=(c.user_id===myUid);
+      return '<div class="cmt-item">'
+        +'<div class="cmt-av">'+(av.startsWith('http')?'<img src="'+esc(av)+'" onerror="this.style.display=\'none\'">':esc(av))+'</div>'
+        +'<div class="cmt-body"><div class="cmt-meta"><span class="cmt-name">'+esc(c.pet_name||'毛孩子')+'</span>'
+        +'<span class="cmt-time">'+timeAgo(c.created_at)+'</span>'
+        +(mine?'<span class="cmt-del" onclick="deleteComment('+id+','+c.id+')">删除</span>':'')
+        +'</div><div class="cmt-txt">'+esc(c.content)+'</div></div></div>';
+    }).join('');
+  }
+  h+='</div><div class="cmt-input-row">'
+    +'<input type="text" id="cmtIn-'+id+'" placeholder="说点什么…" onkeydown="if(event.key===\'Enter\')postComment('+id+')">'
+    +'<button onclick="postComment('+id+')">发送</button></div>';
+  box.innerHTML=h;
+}
+async function postComment(id){
+  const inp=$('cmtIn-'+id);if(!inp)return;
+  const txt=inp.value.trim();
+  if(!txt){toast('说点什么吧～','err');return;}
+  if(!myUid){toast('登录状态失效','err');return;}
+  try{
+    await sb('comments',{method:'POST',body:{
+      post_id:id,user_id:myUid,author_name:ownerName(),pet_name:petName(),
+      avatar:petAvatar(),content:txt,created_at:new Date().toISOString()
+    }});
+    inp.value='';
+    await renderComments(id);
+    const p=allPosts.find(x=>x.id===id);
+    if(p){
+      p.comments=(p.comments||[]).concat({id:'tmp'+Date.now(),user_id:myUid,content:txt});
+      const card=$('post-'+id);
+      if(card){
+        const sp=card.querySelector('.actions span:nth-child(2)');
+        if(sp)sp.textContent='💬 '+p.comments.length;
+      }
+    }
+    toast('评论成功','ok');
+  }catch(e){toast('评论失败：'+e.message,'err');}
+}
+async function deleteComment(postId,cmtId){
+  if(!confirm('删除这条评论？'))return;
+  try{
+    await sb('comments?id=eq.'+cmtId,{method:'DELETE'});
+    await renderComments(postId);
+    const p=allPosts.find(x=>x.id===postId);
+    if(p&&p.comments){p.comments=p.comments.filter(c=>c.id!==cmtId);}
+    toast('已删除','ok');
+  }catch(e){toast('删除失败','err');}
+}
+
+/* likes 是 integer 计数，点赞状态存本地 */
+function likeKey(id){return 'like_'+myUid+'_'+id;}
+function isLiked(p){
+  if(!myUid)return false;
+  try{return localStorage.getItem(likeKey(p.id))==='1';}catch(e){return false;}
+}
+function likeCount(p){
+  const base=parseInt(p.likes||0,10)||0;
+  return isLiked(p)?base+1:base;
+}
+
+async function createPost(){
+  const content=$('postContent').value.trim();
+  if(!content&&!pendingImgs.length){toast('说点什么吧～','err');return;}
+  if(!myUid){toast('登录状态失效，请重新登录','err');return;}
+  const mood=$('postMood').value;
+  try{
+    const body={
+      user_id:myUid,
+      content:content,
+      mood:mood,
+      image_url:pendingImgs[0]||null,
+      image_url2:pendingImgs[1]||null,
+      image_url3:pendingImgs[2]||null,
+      image_url4:pendingImgs[3]||null,
+      author_name:ownerName(),
+      pet_name:petName(),
+      pet_type:(myPet&&myPet.type)||(myProfile&&myProfile.pet_type)||'',
+      avatar:petAvatar(),
+      likes:0,
+      created_at:new Date().toISOString()
+    };
+    await sb('posts',{method:'POST',body:body});
+    $('postContent').value='';pendingImgs=[];$('imgPreviewRow').innerHTML='';
+    toast('发布成功！','ok');
+    await loadFeed();
+  }catch(e){toast('发布失败：'+e.message,'err');}
+}
+
+async function toggleLike(id){
+  const p=allPosts.find(x=>x.id===id);if(!p)return;
+  const k=likeKey(id);
+  let on=false;
+  try{on=localStorage.getItem(k)==='1';}catch(e){}
+  const next=!on;
+  try{localStorage.setItem(k,next?'1':'0');}catch(e){}
+  p.likes=Math.max(0,(parseInt(p.likes||0,10)||0)+(next?1:-1));
+  renderFeed();
+  try{
+    await sb('posts?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:{likes:p.likes}});
+  }catch(e){}
+}
+
+async function deletePost(id){
+  if(!confirm('确定删除这条动态？'))return;
+  try{await sb('posts?id=eq.'+id,{method:'DELETE'});toast('已删除','ok');await loadFeed();}
+  catch(e){toast('删除失败','err');}
+}
+
+/* ==================== 图片（最多 4 张） ==================== */
+let pendingImgs=[];
+function onPickImage(input){
+  const f=input.files[0];if(!f)return;
+  if(pendingImgs.length>=4){toast('最多 4 张图','err');input.value='';return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    const url=e.target.result||'';
+    if(url.length>1200000){toast('图片太大，请换小一点的','err');return;}
+    pendingImgs.push(url);
+    renderImgPreview();
+  };
+  r.readAsDataURL(f);
+  input.value='';
+}
+function renderImgPreview(){
+  $('imgPreviewRow').innerHTML=pendingImgs.map((u,i)=>
+    '<div class="img-preview-item"><img src="'+u+'"><div class="del" onclick="removeImg('+i+')">×</div></div>').join('');
+}
+function removeImg(i){pendingImgs.splice(i,1);renderImgPreview();}
+function openLightbox(u){$('lightboxImg').src=u;$('lightbox').style.display='flex';}
+function closeLightbox(){$('lightbox').style.display='none';}
+
+/* ==================== 好友圈（pets 表） ==================== */
+async function loadFriends(){
+  try{
+    allPets=await sb('pets?select=*&limit=100')||[];
+  }catch(e){allPets=[];}
+  try{
+    allProfiles=await sb('profiles?select=*&limit=100')||[];
+  }catch(e){allProfiles=[];}
+  const grid=$('friendGrid');
+  const others=allPets.filter(p=>p.user_id!==myUid);
+  if(!others.length){grid.innerHTML='<div style="color:#C9BCC1;font-size:14px;padding:20px">星球上暂时只有你一只毛孩子～</div>';}
+  else{
+    grid.innerHTML=others.map(p=>{
+      const prof=allProfiles.find(x=>x.id===p.user_id)||{};
+      return '<div class="friend-card">'
+        +'<div class="avatar-big">'+avatarHTML(p.avatar)+'</div>'
+        +'<div class="name">'+esc(p.name||'毛孩子')+'</div>'
+        +'<div class="breed">'+esc(p.type||'')+' '+esc(p.breed||'')+'</div>'
+        +'<div class="owner">'+esc(prof.nickname||'铲屎官')+'</div>'
+        +'<span class="btn-chat" onclick="startDmFromFriend(\''+p.user_id+'\',\''+esc(p.name||'毛孩子')+'\')">私聊</span>'
+        +'</div>';
+    }).join('');
+  }
+  $('myFriendCount').textContent=others.length;
+}
+
+/* ==================== 聊天：私聊(dm) + 大厅(chats) ==================== */
+let chatMode='dm';
+let dmTarget=null;
+
+async function startDmFromFriend(pid,pname){
+  switchTab('chat');
+  switchChatMode('dm');
+  await openDm(pid,pname);
+}
+
+function switchChatMode(m){
+  chatMode=m;
+  $('tabDm').classList.toggle('on',m==='dm');
+  $('tabHall').classList.toggle('on',m==='hall');
+  $('dmListBox').style.display=(m==='dm')?'block':'none';
+  $('hallBox').style.display=(m==='hall')?'block':'none';
+  if(m==='dm')loadDmList();
+}
+async function loadChatList(){
+  await Promise.all([loadDmList(),loadHallList()]);
+}
+async function loadHallList(){
+  const c=$('chatListContainer');if(!c)return;
+  c.innerHTML='<div class="chat-item" onclick="openChatRoom()">'
+    +'<div class="avatar">🏠</div>'
+    +'<div class="info"><div class="name">星球聊天室</div>'
+    +'<div class="preview">公共大厅 · 点我进房间</div></div></div>';
+}
+
+/* ---- 大厅（公共聊天室，chats 表） ---- */
+async function openChatRoom(){
+  dmTarget=null;
+  $('chatListView').style.display='none';
+  $('chatWindowView').style.display='block';
+  $('chatPartnerName').textContent='🐾 星球聊天室';
+  $('chatInput').placeholder='输入消息...';
+  await loadMessages();
+  if(chatTimer)clearInterval(chatTimer);
+  chatTimer=setInterval(loadMessages,4000);
+}
+function closeChatWindow(){
+  $('chatListView').style.display='block';
+  $('chatWindowView').style.display='none';
+  if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
+  dmTarget=null;
+}
+async function loadMessages(){
+  try{
+    const rows=await sb('chats?select=*&order=created_at.asc&limit=200')||[];
+    const box=$('chatMessages');
+    if(!rows.length){box.innerHTML='<div style="text-align:center;color:#C9BCC1;font-size:13px;padding:20px">打个招呼吧～</div>';return;}
+    box.innerHTML=rows.map(m=>{
+      const mine=(m.user_id===myUid);
+      return '<div class="msg '+(mine?'me':'other')+'">'
+        +(mine?'':'<div class="sender">'+esc(m.pet_name||m.author_name||'毛孩')+'</div>')
+        +esc(m.content)+'</div>';
+    }).join('');
+    box.scrollTop=box.scrollHeight;
+  }catch(e){}
+}
+async function sendHallMessage(txt){
+  await sb('chats',{method:'POST',body:{
+    user_id:myUid,author_name:ownerName(),pet_name:petName(),
+    content:txt,created_at:new Date().toISOString()
+  }});
+  await loadMessages();
+}
+
+/* ---- 私聊（dm 表） ---- */
+async function loadDmList(){
+  const box=$('dmListBox');if(!box)return;
+  if(!myUid){box.innerHTML='<div class="dm-empty">登录状态失效</div>';return;}
+  let rows=[];
+  try{
+    rows=await sb('dm?or=(from_id.eq.'+myUid+',to_id.eq.'+myUid+')&select=*&order=created_at.desc&limit=500')||[];
+  }catch(e){rows=[];}
+  const last={};
+  (rows||[]).forEach(r=>{
+    const pid=(r.from_id===myUid)?r.to_id:r.from_id;
+    if(!last[pid])last[pid]={msg:r,unread:0};
+    if(r.to_id===myUid&&r.read===false)last[pid].unread++;
+  });
+  let pets=[];
+  try{pets=await sb('pets?select=*&limit=100')||[];}catch(e){pets=[];}
+  let profiles=[];
+  try{profiles=await sb('profiles?select=*&limit=100')||[];}catch(e){profiles=[];}
+  const ids=Object.keys(last);
+  if(!ids.length){
+    box.innerHTML='<div class="dm-empty">还没有私聊，去「好友圈」点一只毛孩子搭话吧～</div>';
+    setUnread(0);return;
+  }
+  let total=0;
+  box.innerHTML=ids.map(pid=>{
+    const pet=pets.find(x=>x.user_id===pid)||{};
+    const prof=profiles.find(x=>x.id===pid)||{};
+    const nm=pet.name||'毛孩子';
+    const prev=(last[pid].msg.content||'').slice(0,24);
+    const un=last[pid].unread;total+=un;
+    return '<div class="chat-item" onclick="openDm(\''+pid+'\',\''+esc(nm)+'\')">'
+      +'<div class="avatar">'+avatarHTML(pet.avatar||'🐱')+'</div>'
+      +'<div class="info"><div class="name">'+esc(nm)+'</div>'
+      +'<div class="preview">'+esc(prev)+'</div></div>'
+      +(un>0?'<span class="dm-badge">'+un+'</span>':'')
+      +'</div>';
+  }).join('');
+  setUnread(total);
+}
+function setUnread(n){
+  const b=$('chatBadge');if(!b)return;
+  b.style.display=n>0?'inline-block':'none';b.textContent=n;
+}
+async function openDm(pid,pname){
+  dmTarget={id:pid,name:pname};
+  $('chatListView').style.display='none';
+  $('chatWindowView').style.display='block';
+  $('chatPartnerName').textContent='💌 与 '+pname+' 私聊';
+  $('chatInput').placeholder='悄悄话...';
+  await loadDmMessages();
+  await markDmRead(pid);
+  if(chatTimer)clearInterval(chatTimer);
+  chatTimer=setInterval(loadDmMessages,4000);
+}
+async function loadDmMessages(){
+  if(!dmTarget||!myUid)return;
+  const t=dmTarget.id;
+  let rows=[];
+  try{
+    rows=await sb('dm?or=(and(from_id.eq.'+myUid+',to_id.eq.'+t+'),and(from_id.eq.'+t+',to_id.eq.'+myUid+'))&select=*&order=created_at.asc&limit=200')||[];
+  }catch(e){rows=[];}
+  const box=$('chatMessages');
+  if(!rows.length){box.innerHTML='<div style="text-align:center;color:#C9BCC1;font-size:13px;padding:20px">打个招呼吧～</div>';return;}
+  box.innerHTML=rows.map(m=>{
+    const mine=(m.from_id===myUid);
+    return '<div class="msg '+(mine?'me':'other')+'">'
+      +(mine?'':'<div class="sender">'+esc(m.from_name||'毛孩')+'</div>')
+      +esc(m.content)+'</div>';
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+async function markDmRead(pid){
+  try{
+    await sb('dm?from_id=eq.'+pid+'&to_id=eq.'+myUid+'&read=is.false',{method:'PATCH',body:{read:true}});
+  }catch(e){}
+  loadDmList();
+}
+async function sendDm(txt){
+  if(!dmTarget)return;
+  await sb('dm',{method:'POST',body:{
+    from_id:myUid,to_id:dmTarget.id,
+    from_name:petName()||ownerName(),
+    to_name:dmTarget.name,
+    content:txt,read:false,created_at:new Date().toISOString()
+  }});
+  await loadDmMessages();
+}
+async function sendMessage(){
+  const inp=$('chatInput');const txt=inp.value.trim();
+  if(!txt||!myUid)return;
+  inp.value='';
+  try{
+    if(dmTarget)await sendDm(txt);else await sendHallMessage(txt);
+  }catch(e){toast('发送失败','err');}
+}
+
+/* ==================== 表情面板 ==================== */
+function renderEmoPanels(){
+  ['emoPanelFeed','emoPanelChat'].forEach(id=>{
+    const panel=$(id);if(!panel)return;
+    const tabs=Object.keys(emoGroups);
+    panel.innerHTML='<div class="tabs">'+tabs.map((t,i)=>'<button class="'+(i===0?'on':'')+'" onclick="switchEmoTab(\''+id+'\',\''+t+'\',this)">'+t+'</button>').join('')+'</div>'
+      +'<div class="emo-grid" id="'+id+'-grid">'+emoGroups[tabs[0]].map(e=>'<span onclick="insertEmo(\''+id+'\',\''+e+'\')">'+e+'</span>').join('')+'</div>';
+  });
+}
+function switchEmoTab(panelId,group,btn){
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const g=$(panelId+'-grid');
+  g.innerHTML=emoGroups[group].map(e=>'<span onclick="insertEmo(\''+panelId+'\',\''+e+'\')">'+e+'</span>').join('');
+}
+function insertEmo(panelId,emo){
+  const target=panelId==='emoPanelFeed'?$('postContent'):$('chatInput');
+  target.value+=emo;
+  target.focus();
+}
+function toggleEmoPanel(which){
+  const id=which==='feed'?'emoPanelFeed':'emoPanelChat';
+  const btn=which==='feed'?$('btnEmoFeed'):$('btnEmoChat');
+  $(id).classList.toggle('show');
+  btn.classList.toggle('on');
+}
+
+/* ==================== 我的动态 ==================== */
+function renderMyPosts(){
+  const mine=allPosts.filter(p=>p.user_id===myUid);
+  const box=$('myPosts');
+  if(!mine.length){box.innerHTML='<div style="text-align:center;color:#C9BCC1;padding:30px 0;font-size:14px">还没发过动态～</div>';}
+  else box.innerHTML=mine.map(p=>postCardHTML(p)).join('');
+  $('myPostCount').textContent=mine.length;
+  $('mePostCount').textContent=mine.length;
+  const likes=mine.reduce((s,p)=>s+likeCount(p),0);
+  $('myLikeCount').textContent=likes;
+  $('meLikeCount').textContent=likes;
+}
+
+/* ==================== 排行榜 ==================== */
+async function loadRank(){
+  try{
+    const rows=await sb('posts?select=user_id,likes,pet_name')||[];
+    const count={};
+    rows.forEach(r=>{count[r.user_id]=(count[r.user_id]||0)+(parseInt(r.likes||0,10)||0);});
+    const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const box=$('rankList');
+    if(!sorted.length){box.innerHTML='<div style="color:#C9BCC1;font-size:13px">暂无数据</div>';return;}
+    box.innerHTML=sorted.map(([uid,n],i)=>{
+      const pet=allPets.find(x=>x.user_id===uid);
+      const nm=(pet&&pet.name)||(rows.find(r=>r.user_id===uid)||{}).pet_name||'神秘毛孩';
+      return '<div class="rank-item"><span class="r-num">'+(i+1)+'</span><span class="r-name">'+esc(nm)+'</span><span class="r-like">❤️ '+n+'</span></div>';
+    }).join('');
+  }catch(e){$('rankList').innerHTML='<div style="color:#C9BCC1;font-size:13px">暂无数据</div>';}
+}
+
+/* ==================== 编辑资料 ==================== */
+const AVATARS=['🐱','🐶','🐰','🐹','🐼','🐨','🦊','🐯','🦁','🐮','🐷','🐸','🐵','🦄','🐔','🦜'];
+function openEdit(){
+  $('editPetName').value=petName();
+  $('editOwner').value=ownerName();
+  $('editBreed').value=(myPet&&myPet.breed)||'';
+  $('editAge').value=(myPet&&myPet.age)?myPet.age:'';
+  $('editAvatar').value=(myPet&&myPet.avatar&&myPet.avatar.startsWith('http'))?myPet.avatar:'';
+  const cur=petAvatar();
+  $('avatarPicker').innerHTML=AVATARS.map(a=>'<span class="'+(a===cur?'on':'')+'" onclick="pickAvatar(this,\''+a+'\')">'+a+'</span>').join('');
+  $('editModal').style.display='flex';
+}
+function pickAvatar(el,a){
+  el.parentNode.querySelectorAll('span').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  $('editAvatar').value='';
+}
+function hideEdit(){$('editModal').style.display='none';}
+async function confirmEdit(){
+  const pet=$('editPetName').value.trim(),owner=$('editOwner').value.trim();
+  const breed=$('editBreed').value.trim(),ageV=$('editAge').value;
+  const custom=$('editAvatar').value.trim();
+  const picked=$('avatarPicker').querySelector('.on');
+  const pickedEmo=picked?picked.textContent:(petAvatar());
+  if(!pet||!owner){toast('名字不能空着','err');return;}
+  const avatar=custom||pickedEmo;
+  const age=ageV===''?0:(parseInt(ageV,10)||0);
+  try{
+    await sb('profiles?id=eq.'+myUid,{method:'PATCH',body:{nickname:owner,pet_name:pet}});
+    if(myPet&&myPet.id){
+      await sb('pets?id=eq.'+myPet.id,{method:'PATCH',body:{name:pet,breed:breed,avatar:avatar,age:age}});
+      myPet.name=pet;myPet.breed=breed;myPet.avatar=avatar;myPet.age=age;
+    }else{
+      const r=await sb('pets',{method:'POST',headers:{'Prefer':'return=representation'},body:{
+        user_id:myUid,name:pet,type:(myProfile&&myProfile.pet_type)||'🐱',breed:breed,avatar:avatar,age:age
+      }});
+      myPet=(r&&r[0])||null;
+    }
+    if(myProfile){myProfile.nickname=owner;myProfile.pet_name=pet;}
+    paintProfile();hideEdit();toast('已保存','ok');
+    await loadFeed();
+  }catch(e){toast('保存失败：'+e.message,'err');}
+}
+async function resetAvatar(){
+  const def=(myPet&&myPet.type)||(myProfile&&myProfile.pet_type)||'🐱';
+  if(myPet&&myPet.id){
+    await sb('pets?id=eq.'+myPet.id,{method:'PATCH',body:{avatar:def}});
+    myPet.avatar=def;
+  }
+  paintProfile();toast('已恢复','ok');
+}
+
+/* ==================== 生日（本地） ==================== */
+function getBirthday(){try{return localStorage.getItem('bd_'+myUid)||'';}catch(e){return '';}}
+function calcAge(b){
+  const d=new Date(b);if(isNaN(d))return null;
+  const now=new Date();let age=now.getFullYear()-d.getFullYear();
+  const m=now.getMonth()-d.getMonth();
+  if(m<0||(m===0&&now.getDate()<d.getDate()))age--;
+  return age>=0?age:null;
+}
+function openBirthday(){$('birthDate').value=getBirthday();updateBirthPreview();$('birthModal').style.display='flex';}
+function hideBirthday(){$('birthModal').style.display='none';}
+function updateBirthPreview(){
+  const b=$('birthDate').value;
+  if(!b){$('birthPreview').textContent='记录下来，主页会自动算年龄～';return;}
+  const age=calcAge(b);
+  $('birthPreview').textContent=age!==null?('今年 '+age+' 岁啦 🎉'):'日期无效';
+}
+function saveBirthday(){
+  const b=$('birthDate').value;
+  if(!b){toast('请选择日期','err');return;}
+  try{localStorage.setItem('bd_'+myUid,b);}catch(e){}
+  hideBirthday();paintProfile();toast('生日已记录','ok');
+}
+function clearBirthday(){try{localStorage.removeItem('bd_'+myUid);}catch(e){}hideBirthday();paintProfile();toast('已清除','ok');}
+function checkBirthdayReminder(){
+  const b=getBirthday();if(!b)return;
+  const d=new Date(b),now=new Date();
+  if(d.getMonth()===now.getMonth()&&d.getDate()===now.getDate()){
+    setTimeout(()=>toast('🎂 今天是宝贝的生日！','ok'),1200);
+  }
+}
+
+/* ==================== 导出 ==================== */
+function exportData(){
+  const data={profile:myProfile,pet:myPet,birthday:getBirthday(),posts:allPosts.filter(p=>p.user_id===myUid)};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='miaowang-data.json';a.click();
+  toast('已导出','ok');
+}
+
+/* ==================== 启动 ==================== */
+function restoreSession(){try{var _r=localStorage.getItem('yw_session_v1');if(_r){var _d=JSON.parse(_r);if(_d&&(_d.access_token||(_d.user&&_d.user.id))){currentUser=_d;if(_d.user&&_d.user.id)myUid=_d.user.id;return true;}}return false;}catch(e){try{localStorage.removeItem('yw_session_v1');}catch(e2){}return false;}}
+window.addEventListener('DOMContentLoaded',async()=>{
+  if(restoreSession()){try{await afterAuth();}catch(e){currentUser=null;myUid=null;}}
+  $('birthDate')&&$('birthDate').addEventListener('change',updateBirthPreview);
+  $('lPwd')&&$('lPwd').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+</script>
+</body>
+</html>
